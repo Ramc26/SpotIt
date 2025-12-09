@@ -1,0 +1,18 @@
+[server]
+# Automatically rerun the script when you save the file
+runOnSave = true
+# Don't open the browser automatically every time you restart the server
+headless = true
+
+[theme]
+# Use the system preference (Dark/Light) automatically
+base = "light"
+primaryColor = "#FF4B4B" 
+
+[browser]
+# Hide the "Made with Streamlit" footer for a cleaner look
+gatherUsageStats = false
+
+[layout]
+# Forces the app to always open in "Wide" mode (crucial for side-by-side diffs)
+wideMode = true

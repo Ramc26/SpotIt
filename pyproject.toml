@@ -1,0 +1,10 @@
+[project]
+name = "spotit"
+version = "0.1.0"
+description = "A comparison tool for debugging and spotting differences in API responses and text payloads."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit>=1.52.1",
+    "watchdog"
+]
