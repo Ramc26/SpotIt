@@ -4,10 +4,25 @@ import html
 import json
 import string
 import re
+from PIL import Image
+import os
 
-st.set_page_config(layout="wide", page_title="Master Diff Tool")
+# --- CONFIGURATION & ASSETS ---
+LOGO_PATH = "Logos/SpotIt_1.png"
 
-# --- 1. SESSION STATE & CONFIG ---
+# Load image for Favicon (Browser Tab)
+try:
+    icon_img = Image.open(LOGO_PATH)
+except:
+    icon_img = "🛡️" # Fallback if image not found
+
+st.set_page_config(
+    layout="wide", 
+    page_title="SpotIt", 
+    page_icon=icon_img
+)
+
+# --- 1. SESSION STATE ---
 if 'num_columns' not in st.session_state:
     st.session_state.num_columns = 2  # Start with Ref + 1 Actual
 
@@ -63,7 +78,6 @@ def generate_multi_diff_html(inputs, count, ignore_case, ignore_punct):
     stats = [] # Store dicts: {'score': float, 'changes': int}
     
     # --- 1. Process Reference Column ---
-    # Reference is the baseline, so Score is always 100% (or N/A)
     html_columns.append(f'<div class="content">{html.escape(raw_ref)}</div>')
     stats.append({'score': 1.0, 'changes': 0}) 
     
@@ -80,10 +94,6 @@ def generate_multi_diff_html(inputs, count, ignore_case, ignore_punct):
         col_html = []
         changes_count = 0
         
-        # We walk through the opcodes. 
-        # Note: We display the "Cleaned" text if filters are on, to match the logic visually.
-        # (Otherwise, highlighting "Hello" vs "hello" as equal while displaying them different looks broken)
-        
         for opcode, a0, a1, b0, b1 in matcher.get_opcodes():
             seq_b = comp_words[b0:b1]
             content_b = html.escape(" ".join(seq_b))
@@ -92,18 +102,15 @@ def generate_multi_diff_html(inputs, count, ignore_case, ignore_punct):
                 col_html.append(f'<span>{content_b} </span>')
             
             elif opcode == 'delete':
-                # Missing from Actual -> Show what was lost (from Ref) in Red
                 deleted = html.escape(" ".join(ref_words[a0:a1]))
                 col_html.append(f'<span class="del" title="Missing">[{deleted}]</span> ')
                 changes_count += 1
                 
             elif opcode == 'insert':
-                # Added in Actual -> Show in Green
                 col_html.append(f'<span class="add">{content_b} </span>')
                 changes_count += 1
                 
             elif opcode == 'replace':
-                # Mismatch
                 col_html.append(f'<span class="add">{content_b} </span>')
                 changes_count += 1
         
@@ -202,7 +209,11 @@ def render_multi_view(columns_html, stats_data):
 
 # --- 5. MAIN APP LAYOUT ---
 
-st.title("🛡️ Valid8: Multi-Response Analyzer")
+# Replaced st.title with st.image. Setting a fixed width to prevent vertical scrolling.
+try:
+    st.image(LOGO_PATH, width=500) # CHANGE: Changed from use_container_width=True to width=250
+except:
+    st.title("🛡️ SpotIt: Multi-Response Analyzer") # Fallback if image fails loading
 
 # SIDEBAR SETTINGS
 with st.sidebar:
